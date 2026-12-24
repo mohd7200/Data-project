@@ -30,9 +30,14 @@ An industry-grade **Sports & Entertainment Data Analytics** solution implementin
 
 ```text
 music-streaming-trends-analysis/
+├── .editorconfig                           # Cross-editor formatting defaults
 ├── .gitignore
 ├── .gitattributes
+├── .github/workflows/ci.yml                # Automated artifact & contract CI
 ├── .streamlit/config.toml                  # Streamlit Cloud dark theme & headless config
+├── CONTRIBUTING.md                         # Setup, test & data-hygiene guidelines
+├── Makefile                                # Shortcut targets (validate, test, pipeline...)
+├── pyproject.toml                          # Project metadata, pytest & Ruff config
 ├── vercel.json                             # Zero-config static deployment (outputs docs/)
 ├── requirements.txt                        # Dependencies for Python / Streamlit Cloud
 ├── streamlit_app.py                        # Interactive Streamlit dashboard
@@ -53,7 +58,10 @@ music-streaming-trends-analysis/
 │       └── music_analytics.db              # SQLite analytical database & views
 ├── docs/
 │   ├── index.html                          # Self-contained interactive Plotly dashboard
+│   ├── DATA_DICTIONARY.md                  # Column-level schema & metric definitions
 │   ├── PROBLEM_STATEMENT_AND_KPIS.md       # Business problem, KPI formulas, edge-case rules
+│   ├── PROJECT_ARCHITECTURE.md             # End-to-end architecture & Mermaid diagram
+│   ├── REPRODUCIBILITY.md                  # Reproducibility checklist
 │   └── STAR_SCHEMA.md                      # Kimball star schema & Mermaid ER diagram
 ├── notebooks/
 │   └── music_streaming_analysis.ipynb      # Reproducible Jupyter analysis notebook
@@ -72,6 +80,8 @@ music-streaming-trends-analysis/
 │   ├── deduplication_audit.csv             # 45 removed duplicate rows
 │   ├── release_date_audit.csv              # 72 non-exact release date audit rows
 │   └── figures/                            # 4 high-DPI analytical PNG figures
+├── scripts/
+│   └── validate_artifacts.py               # Zero-dependency artifact & schema checker
 ├── sql/
 │   ├── oracle/
 │   │   ├── 01_ddl_star_schema.sql          # Oracle 19c/21c/23ai DDL & constraints
@@ -89,8 +99,18 @@ music-streaming-trends-analysis/
 │   ├── build_dashboard.py                  # Static Plotly dashboard builder (docs/index.html)
 │   └── build_notebook.py                   # Jupyter notebook generator
 └── tests/
+    ├── test_data_contracts.py              # Fast zero-dependency contract tests
     └── test_music_pipeline.py              # 9 automated unittest cases
 ```
+
+---
+
+## Documentation & CI
+- [Data Dictionary](docs/DATA_DICTIONARY.md)
+- [Project Architecture](docs/PROJECT_ARCHITECTURE.md)
+- [Reproducibility Checklist](docs/REPRODUCIBILITY.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- GitHub Actions (`.github/workflows/ci.yml`) runs `scripts/validate_artifacts.py` and `tests/test_data_contracts.py` on pushes and pull requests to `main`.
 
 ---
 
@@ -103,16 +123,22 @@ python3 -m src.music_pipeline
 # 2. Run independent Top-10 Artist & correlation verification
 python3 -m src.verify_music_analytics
 
-# 3. Run all 9 automated unit & integration tests
+# 3. Validate processed artifacts & data contracts (zero extra deps)
+python3 scripts/validate_artifacts.py
+python3 -m unittest tests/test_data_contracts.py -v
+
+# 4. Run all automated unit & integration tests (requires requirements.txt)
 python3 -m unittest discover -s tests -v
 
-# 4. Run SQLite verification queries
+# 5. Run SQLite verification queries
 sqlite3 data/processed/music_analytics.db < sql/sqlite/music_analytics_queries.sql
 
-# 5. Preview the interactive web dashboard locally
+# 6. Preview the interactive web dashboard locally
 python3 -m http.server --directory docs 8080
 # Open http://localhost:8080
 ```
+
+Shortcut targets are also available in `Makefile` (`make validate`, `make test-contracts`, `make test`, `make pipeline`, `make verify`, `make dashboard`).
 
 ---
 
